@@ -106,13 +106,15 @@ export function truncateAtWord(text: string, maxLength: number): string {
 /**
  * Builds "{Page} | Vibe Georgia", keeping the whole title within 60 characters.
  * When the page part already contains the brand, it is returned as-is (truncated if needed).
+ * Long page titles keep their words and drop the brand suffix instead.
  */
 export function buildTitle(page: string): string {
   const clean = page.replace(/\s+/g, ' ').trim()
   if (!clean) return SITE_NAME
   if (clean.includes(SITE_NAME)) return truncateAtWord(clean, TITLE_MAX_LENGTH)
   if (clean.length + TITLE_SUFFIX.length <= TITLE_MAX_LENGTH) return `${clean}${TITLE_SUFFIX}`
-  return `${truncateAtWord(clean, TITLE_MAX_LENGTH - TITLE_SUFFIX.length)}${TITLE_SUFFIX}`
+  // A complete page title is worth more than the brand suffix: drop the suffix before cutting words.
+  return truncateAtWord(clean, TITLE_MAX_LENGTH)
 }
 
 /**

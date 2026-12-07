@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next'
 import { locales } from '@/i18n/config'
 import { buildAuthorSlug } from '@/lib/authors'
 import { COMMERCIAL_PAGE_SLUGS } from '@/lib/commercial-pages'
+import { realStaticBlogPosts } from '@/lib/mockBlogData'
 import { SITE_URL, X_DEFAULT_LOCALE, localePath } from '@/lib/seo'
 
 // Bump this when the content of static pages (home, about, landing pages, ...) changes materially.
@@ -54,6 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       endpoint: '/blog',
       changeFrequency: 'weekly',
       priority: 0.7,
+      extraItems: realStaticBlogPosts.map((post) => ({ slug: post.slug, updatedAt: post.publishedDate })),
     }),
     getDynamicRoutes({
       apiUrl,
@@ -83,14 +85,17 @@ async function getDynamicRoutes({
   endpoint,
   changeFrequency,
   priority,
+  extraItems = [],
 }: {
   apiUrl: string
   contentPathPrefix: string
   endpoint: string
   changeFrequency: 'daily' | 'weekly' | 'monthly'
   priority: number
+  /** Static content to list alongside API items (API items win on slug clashes). */
+  extraItems?: DynamicContentItem[]
 }): Promise<MetadataRoute.Sitemap> {
-  const items = dedupeBySlug(await fetchDynamicItems(`${apiUrl}${endpoint}`))
+  const items = dedupeBySlug([...(await fetchDynamicItems(`${apiUrl}${endpoint}`)), ...extraItems])
 
   return locales.flatMap((locale) =>
     items.map((item) => {
@@ -192,10 +197,14 @@ async function getAuthorRoutes({
   changeFrequency: 'daily' | 'weekly' | 'monthly'
   priority: number
 }): Promise<MetadataRoute.Sitemap> {
-  // Only authors of real (published, API-backed) posts. Placeholder posts from
-  // lib/mockBlogData.ts are intentionally kept out of the sitemap.
+  // Authors of real posts only: published API posts plus real static stories.
+  // Placeholder posts from lib/mockBlogData.ts are intentionally kept out of the sitemap.
   const items = await fetchAuthorItems(`${apiUrl}/blog`)
-  const uniqueAuthors = dedupeAuthorRoutes(items)
+  const staticAuthors = realStaticBlogPosts.map((post) => ({
+    author_en: post.author_en,
+    updatedAt: post.publishedDate,
+  }))
+  const uniqueAuthors = dedupeAuthorRoutes([...items, ...staticAuthors])
 
   return locales.flatMap((locale) =>
     uniqueAuthors.map((item) => {

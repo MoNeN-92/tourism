@@ -13,6 +13,8 @@ export interface BlogPost {
   author_ka: string
   author_en: string
   author_ru: string
+  /** Real, first-hand content (e.g. a traveler interview) — listed in the sitemap. Other entries are placeholders. */
+  isRealStory?: boolean
 }
 
 export interface BlogContent {
@@ -130,8 +132,12 @@ export const mockBlogPosts: BlogPost[] = [
     author_ka: 'რობერტი (სლოვაკეთი)',
     author_en: 'Robert (Slovakia)',
     author_ru: 'Роберт (Словакия)',
+    isRealStory: true,
   },
 ]
+
+/** Static posts with real content; placeholders are kept out of the sitemap. */
+export const realStaticBlogPosts = mockBlogPosts.filter((post) => post.isRealStory)
 
 export const blogContentData: Record<string, Record<string, BlogContent>> = {
   'discover-svaneti-mountains': {

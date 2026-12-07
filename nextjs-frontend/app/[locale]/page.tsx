@@ -511,7 +511,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                       <div className="flex items-center gap-3">
                         <h3 className="text-2xl font-semibold text-[#101820]">{hotel.name}</h3>
                         <span className="rounded-full bg-[#efe8da] px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#6a6258]">
-                          {hotel.starRating}/5
+                          {`${hotel.starRating}/5`}
                         </span>
                       </div>
                       <p className="mt-4 line-clamp-3 text-sm leading-7 text-[#576273]">

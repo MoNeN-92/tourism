@@ -111,8 +111,7 @@
     "loading": "Loading tours...",
     "noTours": "No Tours Available",
     "checkBack": "Check back later for exciting tour packages!",
-    "viewDetails": "View Details",
-    "perPerson": "/person"
+    "viewDetails": "View Details"
   },
   "about": {
     "seo": {

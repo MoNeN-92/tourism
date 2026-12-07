@@ -75,16 +75,17 @@ export function formatPriceAmount(price: number, locale: string): string {
 }
 
 const PRICE_LABELS: Record<string, { from: (amount: string) => string; perPerson: string; onRequest: string }> = {
-  en: { from: (amount) => `From ${amount}`, perPerson: '/ person', onRequest: 'Price on request' },
-  ka: { from: (amount) => `${amount}-დან`, perPerson: '/ პირზე', onRequest: 'ფასი მოთხოვნით' },
-  ru: { from: (amount) => `от ${amount}`, perPerson: '/ чел.', onRequest: 'Цена по запросу' },
+  // No leading "/" in these labels: crawlers treat "/word" strings in page data as URLs.
+  en: { from: (amount) => `From ${amount}`, perPerson: 'per person', onRequest: 'Price on request' },
+  ka: { from: (amount) => `${amount}-დან`, perPerson: 'ერთ პირზე', onRequest: 'ფასი მოთხოვნით' },
+  ru: { from: (amount) => `от ${amount}`, perPerson: 'за человека', onRequest: 'Цена по запросу' },
 }
 
 export function getPriceLabels(locale: string) {
   return PRICE_LABELS[locale] || PRICE_LABELS.en
 }
 
-/** "From $120 / person" or "Price on request". */
+/** "From $120 per person" or "Price on request". */
 export function formatPriceFrom(price: number | null | undefined, locale: string): string {
   const labels = getPriceLabels(locale)
   if (!hasPrice(price)) return labels.onRequest

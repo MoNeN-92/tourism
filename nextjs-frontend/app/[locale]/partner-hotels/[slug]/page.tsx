@@ -133,7 +133,7 @@ export default async function PartnerHotelPage({
 
           <div className="max-w-3xl">
             <div className="mb-4 inline-flex items-center rounded-full bg-white/12 px-3 py-1 text-sm font-medium text-white/90 backdrop-blur">
-              {hotel.starRating}/5 {t('stars')}
+              {`${hotel.starRating}/5`} {t('stars')}
             </div>
             <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">{hotel.name}</h1>
             <p className="mt-5 max-w-2xl text-lg text-white/88 sm:text-xl">{shortDescription}</p>

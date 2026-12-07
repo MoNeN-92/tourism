@@ -141,7 +141,7 @@ export default async function PartnerHotelsPage({
                       <div className="flex items-center gap-3">
                         <h2 className="text-2xl font-semibold text-[#101820]">{hotel.name}</h2>
                         <span className="rounded-full bg-[#efe8da] px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#6a6258]">
-                          {hotel.starRating}/5
+                          {`${hotel.starRating}/5`}
                         </span>
                       </div>
                       <p className="mt-4 text-sm font-medium uppercase tracking-[0.14em] text-[#6a6258]">

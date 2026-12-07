@@ -111,8 +111,7 @@
     "loading": "Загрузка туров...",
     "noTours": "Туры недоступны",
     "checkBack": "Скоро появятся новые туры!",
-    "viewDetails": "Подробнее",
-    "perPerson": "/чел"
+    "viewDetails": "Подробнее"
   },
   "about": {
     "seo": {

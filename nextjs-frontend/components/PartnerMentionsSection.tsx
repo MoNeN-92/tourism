@@ -63,7 +63,7 @@ export default function PartnerMentionsSection({
                   <div className="flex items-center gap-3">
                     <h3 className="text-2xl font-semibold text-[#101820]">{partner.name}</h3>
                     <span className="rounded-full bg-[#efe8da] px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#6a6258]">
-                      {partner.starRating}/5
+                      {`${partner.starRating}/5`}
                     </span>
                   </div>
                   <p className="mt-4 text-sm font-medium uppercase tracking-[0.14em] text-[#6a6258]">

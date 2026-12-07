@@ -12,6 +12,8 @@ export type CommercialPageSlug = (typeof COMMERCIAL_PAGE_SLUGS)[number]
 
 type PageContent = {
   title: string
+  /** <title>: primary keyword first, within 60 characters including the brand. */
+  seoTitle: string
   eyebrow: string
   seoDescription: string
   intro: string
@@ -35,6 +37,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
     content: {
       en: {
         title: 'Private Tours in Georgia',
+        seoTitle: 'Private Tours in Georgia | Custom Itineraries | Vibe Georgia',
         eyebrow: 'Tailor-made travel',
         seoDescription: 'Discover private tours in Georgia with custom itineraries, flexible timing, local guides, and comfortable transport across the country.',
         intro: 'Our private tours in Georgia are designed for travelers who want more flexibility, stronger local insight, and a smoother experience than standard group trips.',
@@ -54,6 +57,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
       },
       ka: {
         title: 'კერძო ტურები საქართველოში',
+        seoTitle: 'კერძო ტურები საქართველოში | Vibe Georgia',
         eyebrow: 'მორგებული მოგზაურობა',
         seoDescription: 'აღმოაჩინე კერძო ტურები საქართველოში ინდივიდუალური მარშრუტებით, მოქნილი გრაფიკით, ადგილობრივი გიდებით და კომფორტული ტრანსპორტით.',
         intro: 'ჩვენი კერძო ტურები განკუთვნილია მათთვის, ვისაც სურს მეტი მოქნილობა, ადგილობრივი ცოდნა და უფრო კომფორტული გამოცდილება, ვიდრე სტანდარტულ ჯგუფურ ტურებში.',
@@ -73,6 +77,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
       },
       ru: {
         title: 'Частные туры по Грузии',
+        seoTitle: 'Частные туры по Грузии с гидом | Vibe Georgia',
         eyebrow: 'Индивидуальные путешествия',
         seoDescription: 'Откройте частные туры по Грузии с индивидуальными маршрутами, гибким графиком, местными гидами и комфортным транспортом.',
         intro: 'Наши частные туры по Грузии созданы для тех, кто хочет больше гибкости, локальной экспертизы и более комфортный формат, чем стандартные групповые поездки.',
@@ -97,6 +102,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
     content: {
       en: {
         title: 'Day Trips from Tbilisi',
+        seoTitle: 'Day Trips from Tbilisi | Private Tours | Vibe Georgia',
         eyebrow: 'Easy one-day escapes',
         seoDescription: 'Find the best day trips from Tbilisi including Kazbegi, Kakheti, and other scenic routes with private transport and local guidance.',
         intro: 'If you are staying in Tbilisi and want to use your time well, a strong day trip can show you a lot without changing hotels.',
@@ -116,6 +122,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
       },
       ka: {
         title: 'ერთდღიანი გასვლები თბილისიდან',
+        seoTitle: 'ერთდღიანი ტურები თბილისიდან | Vibe Georgia',
         eyebrow: 'მარტივი ერთდღიანი მოგზაურობები',
         seoDescription: 'იპოვე საუკეთესო ერთდღიანი გასვლები თბილისიდან, მათ შორის ყაზბეგი, კახეთი და სხვა მიმართულებები კერძო ტრანსპორტითა და ადგილობრივი გიდობით.',
         intro: 'თუ თბილისში ჩერდებით და დროის ეფექტურად გამოყენება გსურთ, კარგად დაგეგმილი ერთდღიანი ტური ბევრ რამეს გაჩვენებთ სასტუმროს შეცვლის გარეშე.',
@@ -135,6 +142,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
       },
       ru: {
         title: 'Однодневные поездки из Тбилиси',
+        seoTitle: 'Однодневные туры из Тбилиси | Vibe Georgia',
         eyebrow: 'Удобные однодневные поездки',
         seoDescription: 'Найдите лучшие однодневные поездки из Тбилиси, включая Казбеги, Кахетию и другие направления с частным транспортом и местным сопровождением.',
         intro: 'Если вы остановились в Тбилиси и хотите использовать время эффективно, хорошо спланированная однодневная поездка покажет многое без смены отеля.',
@@ -159,6 +167,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
     content: {
       en: {
         title: 'Kazbegi Tours',
+        seoTitle: 'Kazbegi Tours from Tbilisi | Private Day Trip | Vibe Georgia',
         eyebrow: 'Iconic mountain scenery',
         seoDescription: 'Explore Kazbegi tours from Tbilisi with mountain views, scenic stops, Gergeti Trinity Church, and private travel options.',
         intro: 'Kazbegi is one of Georgia’s strongest signature experiences thanks to its dramatic landscapes and memorable road journey.',
@@ -178,6 +187,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
       },
       ka: {
         title: 'ყაზბეგის ტურები',
+        seoTitle: 'ყაზბეგის ტურები თბილისიდან | Vibe Georgia',
         eyebrow: 'ლეგენდარული მთის პეიზაჟები',
         seoDescription: 'აღმოაჩინე ყაზბეგის ტურები თბილისიდან მთის ხედებით, ულამაზესი გაჩერებებით, გერგეტის სამებით და კერძო მოგზაურობის ვარიანტებით.',
         intro: 'ყაზბეგი საქართველოს ერთ-ერთი ყველაზე შთამბეჭდავი მიმართულებაა დრამატული ხედებისა და დასამახსოვრებელი გზის გამო.',
@@ -197,6 +207,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
       },
       ru: {
         title: 'Туры в Казбеги',
+        seoTitle: 'Туры в Казбеги из Тбилиси | Vibe Georgia',
         eyebrow: 'Знаковые горные пейзажи',
         seoDescription: 'Откройте туры в Казбеги из Тбилиси с горными видами, живописными остановками, Троицкой церковью в Гергети и частными форматами путешествия.',
         intro: 'Казбеги — одно из самых впечатляющих направлений Грузии благодаря драматичным пейзажам и красивой дороге.',
@@ -221,6 +232,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
     content: {
       en: {
         title: 'Kakheti Wine Tours',
+        seoTitle: 'Kakheti Wine Tours from Tbilisi | Vibe Georgia',
         eyebrow: 'Georgia’s wine heartland',
         seoDescription: 'Book Kakheti wine tours from Tbilisi and discover Georgian wine culture, cellar visits, tastings, and scenic countryside routes.',
         intro: 'Kakheti is one of Georgia’s most commercially important travel themes because it combines wine, food, culture, and easy access from Tbilisi.',
@@ -240,6 +252,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
       },
       ka: {
         title: 'კახეთის ღვინის ტურები',
+        seoTitle: 'კახეთის ღვინის ტურები თბილისიდან | Vibe Georgia',
         eyebrow: 'საქართველოს ღვინის გული',
         seoDescription: 'დაჯავშნე კახეთის ღვინის ტურები თბილისიდან და აღმოაჩინე ქართული ღვინის კულტურა, მარანები, დეგუსტაციები და ულამაზესი სოფლის მარშრუტები.',
         intro: 'კახეთი საქართველოს ერთ-ერთი ყველაზე ძლიერი ტურისტული თემაა, რადგან აერთიანებს ღვინოს, კულინარიას, კულტურას და თბილისიდან მარტივ მისადგომობას.',
@@ -259,6 +272,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
       },
       ru: {
         title: 'Винные туры в Кахетию',
+        seoTitle: 'Винные туры в Кахетию из Тбилиси | Vibe Georgia',
         eyebrow: 'Винное сердце Грузии',
         seoDescription: 'Забронируйте винные туры в Кахетию из Тбилиси и откройте грузинскую винную культуру, погреба, дегустации и красивые сельские маршруты.',
         intro: 'Кахетия — одна из самых сильных туристических тем Грузии, потому что объединяет вино, гастрономию, культуру и удобный доступ из Тбилиси.',
@@ -283,6 +297,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
     content: {
       en: {
         title: 'Svaneti Tours',
+        seoTitle: 'Svaneti Tours | Mestia & Ushguli Trips | Vibe Georgia',
         eyebrow: 'Remote mountain adventure',
         seoDescription: 'Plan Svaneti tours with mountain landscapes, Mestia, Ushguli, authentic villages, and multi-day travel designed for depth and scenery.',
         intro: 'Svaneti is one of Georgia’s strongest regions for travelers who want a more dramatic, immersive, and character-rich mountain journey.',
@@ -302,6 +317,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
       },
       ka: {
         title: 'სვანეთის ტურები',
+        seoTitle: 'სვანეთის ტურები | მესტია და უშგული | Vibe Georgia',
         eyebrow: 'მოშორებული მთის თავგადასავალი',
         seoDescription: 'დაგეგმე სვანეთის ტურები მთის პეიზაჟებით, მესტიით, უშგულით, ავთენტური სოფლების გამოცდილებით და მრავალდღიანი მარშრუტებით.',
         intro: 'სვანეთი საქართველოს ერთ-ერთი ყველაზე ძლიერი მიმართულებაა მათთვის, ვისაც სურს უფრო ღრმა, შთამბეჭდავი და ხასიათიანი მთის მოგზაურობა.',
@@ -321,6 +337,7 @@ const pages: Record<CommercialPageSlug, PageDefinition> = {
       },
       ru: {
         title: 'Туры в Сванетию',
+        seoTitle: 'Туры в Сванетию | Местиа и Ушгули | Vibe Georgia',
         eyebrow: 'Горное приключение вдали от города',
         seoDescription: 'Планируйте туры в Сванетию с горными пейзажами, Местией, Ушгули, аутентичными деревнями и многодневными маршрутами.',
         intro: 'Сванетия — одно из самых сильных направлений Грузии для тех, кто хочет более глубокое, впечатляющее и насыщенное характером горное путешествие.',

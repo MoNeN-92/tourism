@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
-import api from '@/lib/api'
+import api, { getApiErrorMessage } from '@/lib/api'
 import TourLocalizedFields from '@/components/admin/TourLocalizedFields'
 
 export default function CreateTourPage() {
@@ -42,6 +42,7 @@ export default function CreateTourPage() {
     bestSeason_en: '',
     bestSeason_ru: '',
     duration: '',
+    price: null as number | null,
     status: true,
   })
   const [loading, setLoading] = useState(false)
@@ -54,6 +55,15 @@ export default function CreateTourPage() {
     setFormData(prev => ({
       ...prev,
       [name]: target.type === 'number' ? (value === '' ? '' : parseFloat(value)) : value
+    }))
+  }
+
+  const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value
+    const parsed = value === '' ? null : Number(value)
+    setFormData(prev => ({
+      ...prev,
+      price: parsed !== null && Number.isFinite(parsed) && parsed >= 0 ? parsed : null,
     }))
   }
 
@@ -72,8 +82,8 @@ export default function CreateTourPage() {
     try {
       await api.post('/admin/tours', formData)
       router.push(`/${locale}/admin/tours`)
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to create tour')
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Failed to create tour'))
       setLoading(false)
     }
   }
@@ -106,9 +116,30 @@ export default function CreateTourPage() {
                 value={formData.duration}
                 onChange={handleChange}
                 required
-                placeholder="e.g., 7 days"
+                placeholder="Number of days, e.g. 1 or 5"
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
               />
+            </div>
+
+            <div>
+              <label htmlFor="price" className="block text-sm font-medium text-gray-700 mb-2">
+                Price from (USD per person)
+              </label>
+              <input
+                type="number"
+                id="price"
+                name="price"
+                min={0}
+                step="1"
+                inputMode="decimal"
+                value={formData.price ?? ''}
+                onChange={handlePriceChange}
+                placeholder="Leave empty to show “Price on request”"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Shown on the site as “From $X / person”. Empty = “Price on request”.
+              </p>
             </div>
 
             <div className="flex items-center">

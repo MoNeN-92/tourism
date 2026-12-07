@@ -16,8 +16,9 @@ import {
   localizedAlternates,
   openGraphLocale,
   SITE_NAME,
+  buildMetaDescription,
 } from '@/lib/seo'
-import { buildBreadcrumbSchema, buildFaqSchema, buildTravelAgencySchema } from '@/lib/structured-data'
+import { buildBreadcrumbSchema, buildFaqSchema, buildServiceSchema } from '@/lib/structured-data'
 
 export const dynamicParams = false
 
@@ -69,15 +70,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params
   const page = getPageOr404(locale, slug)
-  const title = `${page.title} | ${SITE_NAME}`
+  const title = page.seoTitle
+  const description = buildMetaDescription(page.seoDescription)
 
   return {
     title,
-    description: page.seoDescription,
+    description,
     alternates: localizedAlternates(locale, `/${page.slug}`),
     openGraph: {
       title,
-      description: page.seoDescription,
+      description,
       url: buildCanonicalUrl(locale, `/${page.slug}`),
       siteName: SITE_NAME,
       locale: openGraphLocale(locale),
@@ -94,7 +96,7 @@ export async function generateMetadata({
     twitter: {
       card: 'summary_large_image',
       title,
-      description: page.seoDescription,
+      description,
       images: [buildCloudinaryUrl(page.heroImage)],
     },
   }
@@ -115,7 +117,13 @@ export default async function CommercialPage({
     <>
       <JsonLd
         data={[
-          buildTravelAgencySchema({ description: page.seoDescription }),
+          buildServiceSchema({
+            locale,
+            path: `/${page.slug}`,
+            name: page.title,
+            description: page.seoDescription,
+            serviceType: page.title,
+          }),
           buildFaqSchema(page.faqs),
           buildBreadcrumbSchema([
             { name: nav('home'), url: buildCanonicalUrl(locale) },
@@ -123,7 +131,7 @@ export default async function CommercialPage({
           ]),
         ]}
       />
-      <main className="min-h-screen bg-[#f7f4ee]">
+      <div className="min-h-screen bg-[#f7f4ee]">
         <section className="relative isolate overflow-hidden border-b border-[#e5dfd4] bg-[#101820]">
           <Image
             src={hero.src}
@@ -218,7 +226,7 @@ export default async function CommercialPage({
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </>
   )
 }

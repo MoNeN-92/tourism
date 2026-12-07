@@ -1,6 +1,6 @@
 type LocaleKey = 'ka' | 'en' | 'ru'
 
-type TourFormData = Record<string, string | boolean>
+type TourFormData = Record<string, string | boolean | number | null>
 
 const SECTION_CONFIG: Record<
   LocaleKey,

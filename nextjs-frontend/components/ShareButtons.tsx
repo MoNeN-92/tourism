@@ -7,19 +7,20 @@ interface ShareButtonsProps {
   label: string
 }
 
+// Tries the native app first and falls back to the web share page if the app did not open.
+function handleShare(appUrl: string, webUrl: string) {
+  const start = Date.now()
+  window.location.assign(appUrl)
+  setTimeout(() => {
+    if (Date.now() - start < 2000) {
+      window.open(webUrl, '_blank', 'noopener,noreferrer')
+    }
+  }, 1500)
+}
+
 export default function ShareButtons({ url, title, label }: ShareButtonsProps) {
   const encodedUrl = encodeURIComponent(url)
   const encodedTitle = encodeURIComponent(title)
-
-  const handleShare = (appUrl: string, webUrl: string) => {
-    const start = Date.now()
-    window.location.href = appUrl
-    setTimeout(() => {
-      if (Date.now() - start < 2000) {
-        window.open(webUrl, '_blank', 'noopener,noreferrer')
-      }
-    }, 1500)
-  }
 
   const shareLinks = [
     {

@@ -1,14 +1,10 @@
 'use client'
 
-// app/[locale]/blog/page.tsx
-import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { buildAuthorSlug } from '@/lib/authors'
 import { mockBlogPosts, type BlogPost } from '@/lib/mockBlogData'
-import api from '@/lib/api'
 import ProgressiveImage from '@/components/ProgressiveImage'
 import { buildCloudinarySources, buildCloudinaryUrl } from '@/lib/cloudinary'
 
@@ -16,7 +12,7 @@ const BLOG_HERO_IMAGE = buildCloudinarySources(
   'https://res.cloudinary.com/dj7qaif1i/image/upload/v1771054787/tourism-platform/osepfgijh6dcvq0lztim.jpg',
 )
 
-interface ApiBlogPost {
+export interface ApiBlogPost {
   id: string
   slug: string
   title_ka: string
@@ -80,25 +76,15 @@ function normalizeApiPost(post: ApiBlogPost): BlogPost {
   }
 }
 
-export default function BlogPageClient() {
-  const params = useParams()
-  const locale = params.locale as string
+interface BlogPageClientProps {
+  locale: string
+  /** Published posts from the API, fetched on the server so they are in the initial HTML. */
+  apiPosts: ApiBlogPost[]
+}
+
+export default function BlogPageClient({ locale, apiPosts: rawApiPosts }: BlogPageClientProps) {
   const t = useTranslations('blog')
-
-  const [apiPosts, setApiPosts] = useState<BlogPost[]>([])
-
-  useEffect(() => {
-    const fetchApiPosts = async () => {
-      try {
-        const response = await api.get('/blog')
-        const normalized = response.data.map(normalizeApiPost)
-        setApiPosts(normalized)
-      } catch (err) {
-        console.error('Failed to fetch blog posts from API', err)
-      }
-    }
-    fetchApiPosts()
-  }, [])
+  const apiPosts = rawApiPosts.map(normalizeApiPost)
 
   const posts = (() => {
   const apiSlugs = new Set(apiPosts.map(p => p.slug))
@@ -113,7 +99,7 @@ export default function BlogPageClient() {
         <ProgressiveImage
           src={BLOG_HERO_IMAGE.src}
           lowResSrc={BLOG_HERO_IMAGE.lowResSrc}
-          alt="Blog Hero"
+          alt=""
           priority
           sizes="100vw"
           className="object-cover"
@@ -156,11 +142,11 @@ export default function BlogPageClient() {
                   key={post.id}
                   className="group flex flex-col bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
                 >
-                  <Link href={`/${locale}/blog/${post.slug}`} className="block">
+                  <Link href={`/${locale}/blog/${post.slug}`} className="block" tabIndex={-1} aria-hidden="true">
                     <div className="relative aspect-[16/9] overflow-hidden bg-gray-200">
                       <Image
                         src={buildCloudinaryUrl(post.coverImage)}
-                        alt={title}
+                        alt=""
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -175,11 +161,9 @@ export default function BlogPageClient() {
                       <time dateTime={post.publishedDate}>{date}</time>
                     </div>
 
-                    <Link href={`/${locale}/blog/${post.slug}`} className="block">
-                      <h3 className="text-lg font-bold text-gray-900 mb-3 line-clamp-2 group-hover:text-blue-600 transition-colors sm:text-xl">
-                        {title}
-                      </h3>
-                    </Link>
+                    <h2 className="text-lg font-bold text-gray-900 mb-3 line-clamp-2 group-hover:text-blue-600 transition-colors sm:text-xl">
+                      <Link href={`/${locale}/blog/${post.slug}`}>{title}</Link>
+                    </h2>
 
                     <p className="text-gray-600 mb-5 line-clamp-3 flex-grow text-sm sm:text-base">
                       {excerpt}
@@ -198,6 +182,7 @@ export default function BlogPageClient() {
                       <Link
                         href={`/${locale}/blog/${post.slug}`}
                         className="flex items-center gap-1.5 text-blue-600 font-medium text-sm group-hover:gap-2 transition-all"
+                        aria-label={`${t('readMore')}: ${title}`}
                       >
                         <span>{t('readMore')}</span>
                         <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">

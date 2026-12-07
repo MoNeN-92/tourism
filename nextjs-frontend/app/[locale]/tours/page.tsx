@@ -1,29 +1,23 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import ToursPageClient from './ToursPageClient'
-import { absoluteUrl, buildCanonicalUrl, localizedAlternates, openGraphLocale } from '@/lib/seo'
+import ToursPageClient, { type Tour } from './ToursPageClient'
+import {
+  absoluteUrl,
+  buildCanonicalUrl,
+  localizedAlternates,
+  openGraphLocale,
+  buildTitle,
+  buildMetaDescription,
+} from '@/lib/seo'
 import { buildCloudinaryUrl } from '@/lib/cloudinary'
 import JsonLd from '@/components/JsonLd'
-import { buildBreadcrumbSchema, buildTouristTripSchema } from '@/lib/structured-data'
+import { buildBreadcrumbSchema, buildItemListSchema } from '@/lib/structured-data'
 
 const TOURS_OG_IMAGE = buildCloudinaryUrl(
   'https://res.cloudinary.com/dj7qaif1i/image/upload/v1771396197/cover_1_secna5.jpg',
 )
 
-interface TourItem {
-  slug: string
-  title_ka: string
-  title_en: string
-  title_ru: string
-  description_ka: string
-  description_en: string
-  description_ru: string
-  location_ka: string | null
-  location_en: string | null
-  location_ru: string | null
-  duration: string
-  images: Array<{ url: string }>
-}
+type TourItem = Tour
 
 function getLocalizedValue(
   tour: TourItem,
@@ -44,7 +38,8 @@ async function getTours(): Promise<TourItem[]> {
       return []
     }
 
-    return response.json()
+    const tours: TourItem[] = await response.json()
+    return Array.isArray(tours) ? tours.filter((tour) => tour.status !== false) : []
   } catch {
     return []
   }
@@ -53,8 +48,8 @@ async function getTours(): Promise<TourItem[]> {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'tours' })
-  const title = `${t('title')} | Vibe Georgia`
-  const description = t('subtitle')
+  const title = buildTitle(t('seoTitle'))
+  const description = buildMetaDescription(t('subtitle'))
 
   return {
     title,
@@ -99,23 +94,20 @@ export default async function ToursPage({
       { name: nav('home'), url: buildCanonicalUrl(locale) },
       { name: t('title'), url: buildCanonicalUrl(locale, '/tours') },
     ]),
-    ...tours.map((tour) =>
-      buildTouristTripSchema({
-        locale,
-        slug: tour.slug,
+    buildItemListSchema({
+      name: t('title'),
+      url: buildCanonicalUrl(locale, '/tours'),
+      items: tours.map((tour) => ({
         name: getLocalizedValue(tour, 'title', locale),
-        description: getLocalizedValue(tour, 'description', locale),
-        duration: tour.duration,
-        itinerary: getLocalizedValue(tour, 'location', locale) || null,
-        image: tour.images[0]?.url ? buildCloudinaryUrl(tour.images[0].url) : null,
-      }),
-    ),
+        url: buildCanonicalUrl(locale, `/tours/${tour.slug}`),
+      })),
+    }),
   ]
 
   return (
     <>
       <JsonLd data={jsonLdData} />
-      <ToursPageClient />
+      <ToursPageClient locale={locale} tours={tours} />
     </>
   )
 }

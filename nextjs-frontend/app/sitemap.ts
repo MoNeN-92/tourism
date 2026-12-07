@@ -1,9 +1,11 @@
 import { MetadataRoute } from 'next'
-import { defaultLocale, locales } from '@/i18n/config'
+import { locales } from '@/i18n/config'
 import { buildAuthorSlug } from '@/lib/authors'
 import { COMMERCIAL_PAGE_SLUGS } from '@/lib/commercial-pages'
-import { mockBlogPosts } from '@/lib/mockBlogData'
-import { SITE_URL, localePath } from '@/lib/seo'
+import { SITE_URL, X_DEFAULT_LOCALE, localePath } from '@/lib/seo'
+
+// Bump this when the content of static pages (home, about, landing pages, ...) changes materially.
+const STATIC_PAGES_LAST_MODIFIED = new Date('2026-12-07')
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const apiUrl = (process.env.NEXT_PUBLIC_API_URL || 'https://api.vibegeorgia.com').replace(
@@ -11,7 +13,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '',
   )
 
-  const now = new Date()
   const publicPaths = [
     '',
     '/tours',
@@ -29,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const localizedPath = localePath(locale, path)
       return {
         url: `${SITE_URL}${localizedPath}`,
-        lastModified: now,
+        lastModified: STATIC_PAGES_LAST_MODIFIED,
         changeFrequency: path === '' ? 'daily' : 'weekly',
         priority: path === '' ? 1 : 0.8,
         alternates: {
@@ -96,7 +97,7 @@ async function getDynamicRoutes({
       const path = localePath(locale, `${contentPathPrefix}/${item.slug}`)
       return {
         url: `${SITE_URL}${path}`,
-        lastModified: item.updatedAt ? new Date(item.updatedAt) : new Date(),
+        ...(item.updatedAt ? { lastModified: new Date(item.updatedAt) } : {}),
         changeFrequency,
         priority,
         alternates: {
@@ -160,7 +161,7 @@ function buildLanguageAlternates(pathAfterLocale: string): Record<string, string
     `${SITE_URL}${localePath(locale, normalizedPath)}`,
   ])
 
-  entries.push(['x-default', `${SITE_URL}${localePath(defaultLocale, normalizedPath)}`])
+  entries.push(['x-default', `${SITE_URL}${localePath(X_DEFAULT_LOCALE, normalizedPath)}`])
 
   return Object.fromEntries(entries)
 }
@@ -191,12 +192,10 @@ async function getAuthorRoutes({
   changeFrequency: 'daily' | 'weekly' | 'monthly'
   priority: number
 }): Promise<MetadataRoute.Sitemap> {
+  // Only authors of real (published, API-backed) posts. Placeholder posts from
+  // lib/mockBlogData.ts are intentionally kept out of the sitemap.
   const items = await fetchAuthorItems(`${apiUrl}/blog`)
-  const fallbackItems = mockBlogPosts.map((post) => ({
-    author_en: post.author_en,
-    updatedAt: post.publishedDate,
-  }))
-  const uniqueAuthors = dedupeAuthorRoutes([...items, ...fallbackItems])
+  const uniqueAuthors = dedupeAuthorRoutes(items)
 
   return locales.flatMap((locale) =>
     uniqueAuthors.map((item) => {
@@ -205,7 +204,7 @@ async function getAuthorRoutes({
 
       return {
         url: `${SITE_URL}${path}`,
-        lastModified: item.updatedAt ? new Date(item.updatedAt) : new Date(),
+        ...(item.updatedAt ? { lastModified: new Date(item.updatedAt) } : {}),
         changeFrequency,
         priority,
         alternates: {

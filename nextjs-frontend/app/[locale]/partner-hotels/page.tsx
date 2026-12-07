@@ -8,11 +8,13 @@ import TestimonialsSection from '@/components/TestimonialsSection'
 import { getLocalizedHotelField, getPartnerHotels } from '@/lib/partner-hotels'
 import { getLocalizedTrustTestimonials, getTrustSignalsCopy, getTrustTestimonials } from '@/lib/trust-signals'
 import {
-  absoluteUrl,
   buildCanonicalUrl,
   localizedAlternates,
   openGraphLocale,
   SITE_NAME,
+  buildTitle,
+  buildMetaDescription,
+  DEFAULT_OG_IMAGE,
 } from '@/lib/seo'
 import { buildBreadcrumbSchema, buildHotelSchema, buildItemListSchema, buildServiceSchema } from '@/lib/structured-data'
 
@@ -23,8 +25,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'partnerHotels' })
-  const title = `${t('title')} | Vibe Georgia`
-  const description = t('subtitle')
+  const title = buildTitle(t('title'))
+  const description = buildMetaDescription(t('subtitle'))
 
   return {
     title,
@@ -39,7 +41,7 @@ export async function generateMetadata({
       type: 'website',
       images: [
         {
-          url: absoluteUrl('/images/og-image.jpg'),
+          url: DEFAULT_OG_IMAGE,
           width: 1200,
           height: 630,
           alt: title,
@@ -50,7 +52,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: [absoluteUrl('/images/og-image.jpg')],
+      images: [DEFAULT_OG_IMAGE],
     },
   }
 }

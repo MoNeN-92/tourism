@@ -1,6 +1,14 @@
 import { getTranslations } from 'next-intl/server'
 import type { Metadata } from 'next'
-import { absoluteUrl, buildCanonicalUrl, localizedAlternates, openGraphLocale, SITE_NAME } from '@/lib/seo'
+import {
+  absoluteUrl,
+  buildCanonicalUrl,
+  localizedAlternates,
+  openGraphLocale,
+  SITE_NAME,
+  buildTitle,
+  buildMetaDescription,
+} from '@/lib/seo'
 import JsonLd from '@/components/JsonLd'
 import { buildBreadcrumbSchema, buildFaqSchema } from '@/lib/structured-data'
 
@@ -8,8 +16,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'faq' })
 
-  const title = t('seo.title')
-  const description = t('seo.description')
+  const title = buildTitle(t('seo.title'))
+  const description = buildMetaDescription(t('seo.description'))
 
   return {
     title,
@@ -105,7 +113,7 @@ export default async function FAQPage({ params }: { params: Promise<{ locale: st
           ]),
         ]}
       />
-      <main className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50">
         <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-16 sm:py-20">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mx-auto text-center">
@@ -186,7 +194,7 @@ export default async function FAQPage({ params }: { params: Promise<{ locale: st
     </div>
   </div>
 </section>
-      </main>
+      </div>
     </>
   )
 }

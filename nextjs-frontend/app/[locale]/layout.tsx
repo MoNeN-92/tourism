@@ -3,7 +3,11 @@ import { NextIntlClientProvider } from 'next-intl'
 import { getMessages } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { locales } from '@/i18n/config'
-import { SITE_NAME, SITE_URL } from '@/lib/seo'
+import {
+  SITE_NAME,
+  SITE_URL,
+  DEFAULT_OG_IMAGE,
+} from '@/lib/seo'
 import '../globals.css'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
@@ -28,11 +32,11 @@ export async function generateMetadata({
 
   return {
     title: {
-      default: `${SITE_NAME} | Unique Tours & Travel Experiences`,
+      default: `Private Tours in Georgia | ${SITE_NAME}`,
       template: '%s',
     },
     description:
-      'Explore Georgia with Vibe Georgia. We offer unique tours, local experiences, and hidden gems across the country.',
+      'Private tours across Georgia with Vibe Georgia — Kazbegi, Kakheti, Svaneti and day trips from Tbilisi with local expert guides.',
     keywords: [
       'travel Georgia',
       'Tbilisi tours',
@@ -64,7 +68,7 @@ export async function generateMetadata({
       siteName: SITE_NAME,
       images: [
         {
-          url: `${SITE_URL}/images/og-image.jpg`,
+          url: DEFAULT_OG_IMAGE,
           width: 1200,
           height: 630,
           alt: `${SITE_NAME} Tours`,
@@ -72,10 +76,6 @@ export async function generateMetadata({
       ],
       locale: ogLocaleMap[locale] ?? 'en_US',
       type: 'website',
-    },
-
-    verification: {
-      google: 'sc-domain:vibegeorgia.com',
     },
 
     robots: { index: true, follow: true },
@@ -105,6 +105,10 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale}>
+      <head>
+        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="" />
+        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+      </head>
       <body className="antialiased">
         <NextIntlClientProvider messages={messages}>
           <AnalyticsBootstrap />

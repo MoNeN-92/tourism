@@ -168,39 +168,40 @@ export function getLocalizedPartnerMentions(
 export function getTrustSignalsCopy(locale: string): TrustCopy {
   if (locale === 'ka') {
     return {
-      testimonialsTitle: 'მოგზაურის ისტორიები და დასამოწმებელი feedback',
-      testimonialsSubtitle: '',
+      testimonialsTitle: 'მოგზაურების ისტორიები',
+      testimonialsSubtitle:
+        'რეალური შთაბეჭდილებები სტუმრებისგან, რომლებმაც საქართველო ჩვენთან ერთად აღმოაჩინეს — მთებიდან ღვინის მარნებამდე.',
       partnerTitle: '',
       partnerSubtitle: '',
       partnerCta: 'ყველა პარტნიორი სასტუმროს ნახვა',
       testimonialCta: 'მოგზაურის ისტორიის ნახვა',
-      emptyTestimonials: 'რეალური traveler feedback აქ გამოჩნდება, როგორც კი CMS-ში დაემატება.',
+      emptyTestimonials: 'მალე აქ ჩვენი სტუმრების შთაბეჭდილებებს ნახავ. გაქვს კითხვა? მოგვწერე — სიამოვნებით დაგეხმარებით.',
     }
   }
 
   if (locale === 'ru') {
     return {
-      testimonialsTitle: 'Истории путешественников и подтверждаемый feedback',
+      testimonialsTitle: 'Истории путешественников',
       testimonialsSubtitle:
-        'Здесь мы показываем только те guest signals, которые опираются на реальную историю, источник или feedback из CMS.',
+        'Реальные впечатления гостей, которые открыли Грузию вместе с нами — от горных перевалов до винных погребов.',
       partnerTitle: 'Партнерская сеть, усиливающая доверие',
       partnerSubtitle:
         'Когда отели и локальные сервисы работают как единая качественная сеть, исполнение поездки становится заметно надежнее.',
       partnerCta: 'Смотреть все партнерские отели',
       testimonialCta: 'Открыть историю путешественника',
-      emptyTestimonials: 'Здесь появится реальный feedback путешественников, как только он будет добавлен в CMS.',
+      emptyTestimonials: 'Скоро здесь появятся отзывы наших гостей. Есть вопросы? Напишите нам — с радостью поможем.',
     }
   }
 
   return {
-    testimonialsTitle: 'Traveler stories and verifiable feedback',
+    testimonialsTitle: 'Traveler stories',
     testimonialsSubtitle:
-      'This section is CMS-ready and only surfaces guest proof that comes from a real story, a source page, or future structured feedback.',
+      'Real impressions from guests who explored Georgia with us — from mountain passes to family wine cellars.',
     partnerTitle: 'A partner network that strengthens trust',
     partnerSubtitle:
       'Reliable travel delivery depends on hotels and local operators as much as on route planning. These partners reinforce the onsite authority signal.',
     partnerCta: 'View all partner hotels',
     testimonialCta: 'Open traveler story',
-    emptyTestimonials: 'Real traveler feedback will appear here as soon as it is added in the CMS.',
+    emptyTestimonials: 'Guest stories are coming soon. Have a question in the meantime? Message us — we are happy to help.',
   }
 }

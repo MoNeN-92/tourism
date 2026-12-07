@@ -7,10 +7,16 @@ import type { Metadata } from 'next'
 import { buildCloudinarySources, buildCloudinaryUrl } from '@/lib/cloudinary'
 import { getAuthorityHubCopy } from '@/lib/authority'
 import { getCommercialPageSummaries } from '@/lib/commercial-pages'
-import { buildCanonicalUrl, localizedAlternates, SITE_NAME } from '@/lib/seo'
-import JsonLd from '@/components/JsonLd'
+import {
+  buildCanonicalUrl,
+  buildMetaDescription,
+  buildTitle,
+  localizedAlternates,
+  SITE_NAME,
+  DEFAULT_OG_IMAGE,
+} from '@/lib/seo'
+import { formatDuration, formatPriceFrom } from '@/lib/format'
 import TestimonialsSection from '@/components/TestimonialsSection'
-import { buildTravelAgencySchema } from '@/lib/structured-data'
 import { getLocalizedTrustTestimonials, getTrustSignalsCopy, getTrustTestimonials } from '@/lib/trust-signals'
 
 const HOMEPAGE_REVALIDATE_SECONDS = 300
@@ -39,6 +45,7 @@ interface Tour {
   location_en: string | null
   location_ru: string | null
   duration: string
+  price?: number | null
   status: boolean
   images: TourImage[]
   createdAt: string
@@ -123,17 +130,6 @@ function formatDate(dateString: string, locale: string): string {
     locale === 'ka' ? 'ka-GE' : locale === 'ru' ? 'ru-RU' : 'en-US',
     options
   )
-}
-
-function formatDuration(duration: string, locale: string): string {
-  const value = String(duration || '').trim()
-  if (!value) return ''
-  if (/^\d+$/.test(value)) {
-    const days = Number(value)
-    const labels = { ka: 'დღე', en: days === 1 ? 'day' : 'days', ru: 'дნ.' }
-    return `${days} ${labels[locale as keyof typeof labels] || labels.en}`
-  }
-  return value
 }
 
 function getCommercialSectionCopy(locale: string) {
@@ -230,8 +226,8 @@ async function getPartnerHotels(): Promise<PartnerHotel[]> {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'home' })
-  const title = t('seo.title')
-  const description = t('seo.description')
+  const title = buildTitle(t('seo.title'))
+  const description = buildMetaDescription(t('seo.description'))
   return {
     title,
     description,
@@ -244,6 +240,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       siteName: SITE_NAME,
       locale: locale === 'ka' ? 'ka_GE' : locale === 'ru' ? 'ru_RU' : 'en_US',
       type: 'website',
+      images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: SITE_NAME }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [DEFAULT_OG_IMAGE],
     },
   }
 }
@@ -267,7 +270,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <JsonLd data={buildTravelAgencySchema()} />
       <div className="min-h-screen">
       {/* 1. Hero Section */}
       <section className="relative h-[500px] sm:h-[600px] lg:h-[700px]">
@@ -307,23 +309,28 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <h2 className="text-3xl sm:text-5xl font-bold text-center mb-12">{t('featuredTours.title')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {featuredTours.map((tour) => (
-              <article key={tour.id} className="group bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all">
-                <Link href={`/${locale}/tours/${tour.slug}`}>
-                  <div className="relative h-48">
-                    <Image
-                      src={buildCloudinaryUrl(tour.images[0]?.url || '')}
-                      alt={getLocalizedField(tour, 'title', locale)}
-                      fill
-                      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
-                      quality={60}
-                      className="object-cover group-hover:scale-105 transition-transform"
-                    />
-                  </div>
-                  <div className="p-5">
-                    <h3 className="font-bold text-lg mb-2">{getLocalizedField(tour, 'title', locale)}</h3>
-                    <p className="text-sm text-gray-500">⏱️ {formatDuration(tour.duration, locale)}</p>
-                  </div>
-                </Link>
+              <article key={tour.id} className="group relative bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all">
+                <div className="relative h-48 overflow-hidden">
+                  <Image
+                    src={buildCloudinaryUrl(tour.images[0]?.url || '')}
+                    alt=""
+                    fill
+                    sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
+                    quality={60}
+                    className="object-cover group-hover:scale-105 transition-transform"
+                  />
+                </div>
+                <div className="p-5">
+                  <h3 className="font-bold text-lg mb-2 group-hover:text-blue-600 transition-colors">
+                    <Link href={`/${locale}/tours/${tour.slug}`} className="after:absolute after:inset-0">
+                      {getLocalizedField(tour, 'title', locale)}
+                    </Link>
+                  </h3>
+                  <p className="text-sm text-gray-500">
+                    <span aria-hidden="true">⏱️ </span>{formatDuration(tour.duration, locale)}
+                  </p>
+                  <p className="mt-2 text-sm font-semibold text-gray-900">{formatPriceFrom(tour.price, locale)}</p>
+                </div>
               </article>
             ))}
           </div>

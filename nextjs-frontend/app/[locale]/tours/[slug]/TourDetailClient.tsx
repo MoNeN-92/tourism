@@ -6,7 +6,10 @@ import Link from 'next/link'
 import { getAuthorityHubCopy } from '@/lib/authority'
 import { buildCloudinaryUrl } from '@/lib/cloudinary'
 import SwipeGallery from '@/components/SwipeGallery'
+import WhatsAppBookButton from '@/components/WhatsAppBookButton'
 import { trackMetaPixelEvent } from '@/lib/tracking'
+import { cleanContentText, formatDuration, formatPriceFrom, splitListItems } from '@/lib/format'
+import { buildCanonicalUrl } from '@/lib/seo'
 
 interface TourImage {
   id: string
@@ -20,6 +23,7 @@ interface RelatedTourCard {
   title: string
   description: string
   duration: string
+  price: number | null
   imageUrl: string | null
 }
 
@@ -64,6 +68,7 @@ export interface TourDetail {
   bestSeason_en?: string | null
   bestSeason_ru?: string | null
   duration: string
+  price?: number | null
   status: boolean
   images: TourImage[]
   createdAt: string
@@ -98,13 +103,6 @@ function getLocalizedField(
   return (localizedValue as string) || (fallbackValue as string) || ''
 }
 
-function splitLines(value: string): string[] {
-  return value
-    .split('\n')
-    .map((item) => item.trim())
-    .filter(Boolean)
-}
-
 function getSectionLabels(locale: string) {
   if (locale === 'ka') {
     return {
@@ -116,6 +114,7 @@ function getSectionLabels(locale: string) {
       pickup: 'აყვანა / შეხვედრის ადგილი',
       bestSeason: 'საუკეთესო სეზონი',
       gallery: 'გალერეა',
+      photo: 'ფოტო',
       relatedTours: 'მსგავსი ტურები',
       relatedPosts: 'სამოგზაურო გზამკვლევები',
       contactCtaTitle: 'გჭირდება დახმარება სწორი ტურის არჩევაში?',
@@ -136,6 +135,7 @@ function getSectionLabels(locale: string) {
       pickup: 'Место встречи / трансфер',
       bestSeason: 'Лучший сезон',
       gallery: 'Галерея',
+      photo: 'фото',
       relatedTours: 'Похожие туры',
       relatedPosts: 'Путеводители',
       contactCtaTitle: 'Нужна помощь с выбором тура?',
@@ -155,6 +155,7 @@ function getSectionLabels(locale: string) {
     pickup: 'Pickup / Meeting Point',
     bestSeason: 'Best Season',
     gallery: 'Gallery',
+    photo: 'photo',
     relatedTours: 'Related Tours',
     relatedPosts: 'Travel Guides',
     contactCtaTitle: 'Need help choosing the right tour?',
@@ -200,17 +201,25 @@ export default function TourDetailClient({
     setSelectedImageIndex(null)
   }
 
+  const field = (name: Parameters<typeof getLocalizedField>[1]) =>
+    cleanContentText(getLocalizedField(tour, name, locale), locale)
   const title = getLocalizedField(tour, 'title', locale)
-  const description = getLocalizedField(tour, 'description', locale)
-  const location = getLocalizedField(tour, 'location', locale)
-  const itinerary = getLocalizedField(tour, 'itinerary', locale)
-  const highlights = splitLines(getLocalizedField(tour, 'highlights', locale))
-  const idealFor = splitLines(getLocalizedField(tour, 'idealFor', locale))
-  const includes = splitLines(getLocalizedField(tour, 'includes', locale))
-  const excludes = splitLines(getLocalizedField(tour, 'excludes', locale))
-  const pickup = getLocalizedField(tour, 'pickup', locale)
-  const bestSeason = getLocalizedField(tour, 'bestSeason', locale)
+  const description = field('description')
+  const location = field('location')
+  const itinerary = field('itinerary')
+  const highlights = splitListItems(field('highlights'))
+  const idealFor = splitListItems(field('idealFor'))
+  const includes = splitListItems(field('includes'))
+  const excludes = splitListItems(field('excludes'))
+  const pickup = field('pickup')
+  const bestSeason = field('bestSeason')
   const labels = getSectionLabels(locale)
+  const durationLabel = formatDuration(tour.duration, locale)
+  const priceLabel = formatPriceFrom(tour.price, locale)
+  const tourUrl = buildCanonicalUrl(locale, `/tours/${tour.slug}`)
+  // The first image is the hero; the gallery shows the remaining photos.
+  const galleryImages = tour.images.slice(1)
+  const imageAlt = (index: number) => `${title} — ${labels.photo} ${index + 1}`
   const authority = getAuthorityHubCopy(locale)
 
   useEffect(() => {
@@ -232,10 +241,11 @@ export default function TourDetailClient({
             {tour.images.length > 0 ? (
               <Image
                 src={buildCloudinaryUrl(tour.images[0].url)}
-                alt={title}
+                alt={imageAlt(0)}
                 fill
                 className="object-cover hover:scale-105 transition-transform duration-300"
                 priority
+                fetchPriority="high"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1200px"
               />
             ) : (
@@ -254,9 +264,14 @@ export default function TourDetailClient({
           <div className="bg-white rounded-lg sm:rounded-xl shadow-md p-4 sm:p-6 lg:p-8">
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-3 sm:mb-4">{title}</h1>
 
-            <div className="flex flex-wrap gap-2 sm:gap-3 mb-4 sm:mb-6">
-              <div className="bg-blue-50 text-blue-700 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium">
-                ⏱️ {tour.duration}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+              {durationLabel && (
+                <div className="bg-blue-50 text-blue-700 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium">
+                  <span aria-hidden="true">⏱️ </span>{durationLabel}
+                </div>
+              )}
+              <div className="bg-amber-50 text-amber-800 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold">
+                {priceLabel}
               </div>
               {location && (
                 <div className="bg-gray-50 text-gray-700 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-1">
@@ -270,6 +285,11 @@ export default function TourDetailClient({
               <p className="text-gray-700 text-sm sm:text-base lg:text-lg leading-relaxed whitespace-pre-wrap">
                 {description}
               </p>
+            </div>
+
+            <div className="mt-6 flex flex-col gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-lg font-semibold text-gray-900">{priceLabel}</p>
+              <WhatsAppBookButton tourName={title} tourUrl={tourUrl} tourId={tour.id} priceLabel={priceLabel} />
             </div>
           </div>
 
@@ -363,16 +383,15 @@ export default function TourDetailClient({
                   <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">{labels.relatedTours}</h2>
                   <div className="space-y-4">
                     {relatedTours.map((item) => (
-                      <a
+                      <article
                         key={item.slug}
-                        href={`/${locale}/tours/${item.slug}`}
-                        className="flex gap-4 rounded-xl border border-gray-100 p-3 transition-colors hover:border-blue-200 hover:bg-blue-50/40"
+                        className="relative flex gap-4 rounded-xl border border-gray-100 p-3 transition-colors hover:border-blue-200 hover:bg-blue-50/40"
                       >
                         <div className="relative h-24 w-28 overflow-hidden rounded-lg bg-gray-100 shrink-0">
                           {item.imageUrl ? (
                             <Image
                               src={buildCloudinaryUrl(item.imageUrl)}
-                              alt={item.title}
+                              alt=""
                               fill
                               sizes="112px"
                               className="object-cover"
@@ -380,11 +399,17 @@ export default function TourDetailClient({
                           ) : null}
                         </div>
                         <div className="min-w-0">
-                          <h3 className="font-semibold text-gray-900 line-clamp-2">{item.title}</h3>
-                          <p className="mt-2 text-sm text-gray-500">⏱️ {item.duration}</p>
+                          <h3 className="font-semibold text-gray-900 line-clamp-2">
+                            <Link href={`/${locale}/tours/${item.slug}`} className="after:absolute after:inset-0">
+                              {item.title}
+                            </Link>
+                          </h3>
+                          <p className="mt-2 text-sm text-gray-500">
+                            {formatDuration(item.duration, locale)} · {formatPriceFrom(item.price, locale)}
+                          </p>
                           <p className="mt-2 text-sm text-gray-600 line-clamp-2">{item.description}</p>
                         </div>
-                      </a>
+                      </article>
                     ))}
                   </div>
                 </section>
@@ -395,16 +420,15 @@ export default function TourDetailClient({
                   <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">{labels.relatedPosts}</h2>
                   <div className="space-y-4">
                     {relatedPosts.map((item) => (
-                      <a
+                      <article
                         key={item.slug}
-                        href={`/${locale}/blog/${item.slug}`}
-                        className="flex gap-4 rounded-xl border border-gray-100 p-3 transition-colors hover:border-blue-200 hover:bg-blue-50/40"
+                        className="relative flex gap-4 rounded-xl border border-gray-100 p-3 transition-colors hover:border-blue-200 hover:bg-blue-50/40"
                       >
                         <div className="relative h-24 w-28 overflow-hidden rounded-lg bg-gray-100 shrink-0">
                           {item.imageUrl ? (
                             <Image
                               src={buildCloudinaryUrl(item.imageUrl)}
-                              alt={item.title}
+                              alt=""
                               fill
                               sizes="112px"
                               className="object-cover"
@@ -412,10 +436,14 @@ export default function TourDetailClient({
                           ) : null}
                         </div>
                         <div className="min-w-0">
-                          <h3 className="font-semibold text-gray-900 line-clamp-2">{item.title}</h3>
+                          <h3 className="font-semibold text-gray-900 line-clamp-2">
+                            <Link href={`/${locale}/blog/${item.slug}`} className="after:absolute after:inset-0">
+                              {item.title}
+                            </Link>
+                          </h3>
                           <p className="mt-2 text-sm text-gray-600 line-clamp-3">{item.excerpt}</p>
                         </div>
-                      </a>
+                      </article>
                     ))}
                   </div>
                 </section>
@@ -476,30 +504,33 @@ export default function TourDetailClient({
             </div>
           </section>
 
-          {tour.images.length > 1 && (
+          {galleryImages.length > 0 && (
             <div className="bg-white rounded-lg sm:rounded-xl shadow-md p-4 sm:p-6 lg:p-8 mt-6 sm:mt-8">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6">📷 {labels.gallery}</h2>
               <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3 md:gap-4">
-                {tour.images.map((image, index) => (
-                  <div
+                {galleryImages.map((image, index) => (
+                  <button
+                    type="button"
                     key={image.id}
                     className="relative aspect-square rounded-md sm:rounded-lg overflow-hidden cursor-pointer group shadow-sm hover:shadow-md transition-shadow"
-                    onClick={() => openLightbox(index)}
+                    onClick={() => openLightbox(index + 1)}
                   >
                     <Image
                       src={buildCloudinaryUrl(image.url)}
-                      alt={title}
+                      alt={imageAlt(index + 1)}
                       fill
                       className="object-cover group-hover:scale-110 transition-transform duration-300"
                       sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
                     />
                     <div className="absolute inset-0 bg-black opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
           )}
         </div>
+        {/* Keeps the sticky mobile booking bar from covering the end of the page */}
+        <div className="h-20 md:hidden" aria-hidden="true" />
       </div>
 
       {selectedImageIndex !== null && tour.images[selectedImageIndex] && (
@@ -512,7 +543,7 @@ export default function TourDetailClient({
               images={tour.images.map((image, index) => ({
                 id: image.id,
                 src: buildCloudinaryUrl(image.url),
-                alt: `${title} - Image ${index + 1}`,
+                alt: imageAlt(index),
               }))}
               initialIndex={selectedImageIndex}
               onClose={closeLightbox}

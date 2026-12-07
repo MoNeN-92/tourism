@@ -1,7 +1,14 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import BlogPageClient from './BlogPageClient'
-import { absoluteUrl, buildCanonicalUrl, localizedAlternates, openGraphLocale } from '@/lib/seo'
+import BlogPageClient, { type ApiBlogPost } from './BlogPageClient'
+import {
+  absoluteUrl,
+  buildCanonicalUrl,
+  localizedAlternates,
+  openGraphLocale,
+  buildTitle,
+  buildMetaDescription,
+} from '@/lib/seo'
 import { buildCloudinaryUrl } from '@/lib/cloudinary'
 import JsonLd from '@/components/JsonLd'
 import { buildBreadcrumbSchema } from '@/lib/structured-data'
@@ -13,8 +20,8 @@ const BLOG_OG_IMAGE = buildCloudinaryUrl(
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'blog' })
-  const title = `${t('title')} | Vibe Georgia`
-  const description = t('subtitle')
+  const title = buildTitle(t('seoTitle'))
+  const description = buildMetaDescription(t('subtitle'))
 
   return {
     title,
@@ -45,10 +52,23 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   }
 }
 
+async function getPublishedPosts(): Promise<ApiBlogPost[]> {
+  try {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
+    const response = await fetch(`${apiUrl}/blog`, { next: { revalidate: 300 } })
+    if (!response.ok) return []
+    const posts: unknown = await response.json()
+    return Array.isArray(posts) ? (posts as ApiBlogPost[]) : []
+  } catch {
+    return []
+  }
+}
+
 export default async function BlogPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
   const nav = await getTranslations({ locale, namespace: 'nav' })
   const t = await getTranslations({ locale, namespace: 'blog' })
+  const apiPosts = await getPublishedPosts()
 
   return (
     <>
@@ -58,7 +78,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
           { name: t('title'), url: buildCanonicalUrl(locale, '/blog') },
         ])}
       />
-      <BlogPageClient />
+      <BlogPageClient locale={locale} apiPosts={apiPosts} />
     </>
   )
 }

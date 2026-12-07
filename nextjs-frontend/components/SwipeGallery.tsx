@@ -81,7 +81,6 @@ export default function SwipeGallery({ images, initialIndex = 0, onClose }: Swip
         fill
         className="object-contain"
         sizes="100vw"
-        priority
       />
 
       {images.length > 1 && (

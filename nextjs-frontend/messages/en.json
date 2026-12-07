@@ -21,8 +21,8 @@
   "readMore": "Read More"
 },
     "seo": {
-      "title": "Vibe Georgia | Tours in Georgia - Discover Mountains, Wine & Culture",
-      "description": "Plan your unforgettable journey in Georgia with Vibe Georgia. Tours in Svaneti, Kazbegi, Kakheti. Local guides, safety, best prices. Book your adventure today.",
+      "title": "Private Tours in Georgia from Tbilisi | Vibe Georgia",
+      "description": "Private tours in Georgia from Tbilisi: Kazbegi, Kakheti wine, Svaneti and more. Local guides, comfortable transport and flexible itineraries.",
       "keywords": "Georgia tours, travel Georgia, Svaneti, Kazbegi, Kakheti, Batumi, Tbilisi, wine tours, mountain tours, Vibe Georgia, Caucasus travel"
     },
     "hero": {
@@ -105,6 +105,7 @@
     "empty": "Partner hotels will appear here soon."
   },
   "tours": {
+    "seoTitle": "Private Tours & Day Trips in Georgia",
     "title": "Explore Tours",
     "subtitle": "Discover amazing destinations and unforgettable experiences",
     "loading": "Loading tours...",
@@ -115,7 +116,7 @@
   },
   "about": {
     "seo": {
-      "title": "About Us | Vibe Georgia - 15 Years Experience in Tourism",
+      "title": "About Us – Local Travel Experts in Georgia | Vibe Georgia",
       "description": "Vibe Georgia - Professional inbound tourism company in Georgia with 15 years of experience. Full travel services, individual approach.",
       "keywords": "Georgia tourism, inbound tourism, Vibe Georgia, travel services, hotel reservations, transfers"
     },
@@ -138,6 +139,7 @@
     "whyConclusion": "We don't just plan trips — we create memorable experiences that inspire our guests to return."
   },
   "blog": {
+    "seoTitle": "Georgia Travel Blog & Guides",
     "title": "Blog",
     "subtitle": "Discover our latest news and travel tips",
     "readMore": "Read More",
@@ -197,8 +199,14 @@
       "title": "Our Location"
     }
   },
+  "tourBooking": {
+    "bookOnWhatsapp": "Book on WhatsApp",
+    "bookShort": "Book",
+    "stickyHint": "Ask about dates & availability",
+    "whatsappMessage": "Hello! I'm interested in the tour: {tour} ({url}). Date: ___, Number of people: ___"
+  },
   "footer": {
-    "description": "Discover amazing destinations around the world with our curated tours and experiences.",
+    "description": "Private tours across Georgia — Kazbegi, Kakheti, Svaneti and beyond, with local expert guides.",
     "contact": "Contact",
     "followUs": "Follow Us",
     "rights": "All rights reserved",
@@ -231,7 +239,7 @@
   },
   "faq": {
     "seo": {
-      "title": "Frequently Asked Questions (FAQ) | Vibe Georgia - Tours in Georgia",
+      "title": "FAQ – Booking Private Tours in Georgia | Vibe Georgia",
       "description": "Find answers to the most frequently asked questions about Vibe Georgia tours, bookings, payments, and travel in Georgia. Contact us for more information.",
       "keywords": "FAQ, frequent questions, tour booking, payment, cancellation, Georgia tours, Vibe Georgia, travel tips, Georgia visa, travel insurance"
     },

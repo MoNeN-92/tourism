@@ -6,10 +6,18 @@ import PartnerMentionsSection from '@/components/PartnerMentionsSection'
 import TestimonialsSection from '@/components/TestimonialsSection'
 import { getAuthorityHubCopy } from '@/lib/authority'
 import { buildCloudinarySources } from '@/lib/cloudinary'
-import { absoluteUrl, buildCanonicalUrl, localizedAlternates, openGraphLocale, SITE_NAME } from '@/lib/seo'
+import {
+  absoluteUrl,
+  buildCanonicalUrl,
+  localizedAlternates,
+  openGraphLocale,
+  SITE_NAME,
+  buildTitle,
+  buildMetaDescription,
+} from '@/lib/seo'
 import { getPartnerHotels } from '@/lib/partner-hotels'
 import { getLocalizedPartnerMentions, getLocalizedTrustTestimonials, getTrustSignalsCopy, getTrustTestimonials } from '@/lib/trust-signals'
-import { buildBreadcrumbSchema, buildTravelAgencySchema } from '@/lib/structured-data'
+import { buildBreadcrumbSchema } from '@/lib/structured-data'
 import Link from 'next/link'
 
 const HERO_IMAGE = buildCloudinarySources(
@@ -20,8 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'about' })
 
-  const title = t('seo.title')
-  const description = t('seo.description')
+  const title = buildTitle(t('seo.title'))
+  const description = buildMetaDescription(t('seo.description'))
 
   return {
     title,
@@ -74,14 +82,13 @@ export default async function AboutPage({
     <>
       <JsonLd
         data={[
-          buildTravelAgencySchema({ description: t('intro') }),
           buildBreadcrumbSchema([
             { name: nav('home'), url: buildCanonicalUrl(locale) },
             { name: t('title'), url: buildCanonicalUrl(locale, '/about') },
           ]),
         ]}
       />
-      <main className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gray-50">
         {/* Hero Section with Tbilisi Background */}
         <section className="relative h-[400px] sm:h-[500px] lg:h-[600px]">
           <ProgressiveImage
@@ -231,7 +238,7 @@ export default async function AboutPage({
             </article>
           </div>
         </section>
-      </main>
+      </div>
     </>
   )
 }

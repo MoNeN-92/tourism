@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
-import api from '@/lib/api'
+import api, { getApiErrorMessage } from '@/lib/api'
 import TourLocalizedFields from '@/components/admin/TourLocalizedFields'
 
 interface TourImage {
@@ -50,6 +50,7 @@ export default function EditTourPage() {
     bestSeason_en: '',
     bestSeason_ru: '',
     duration: '',
+    price: null as number | null,
     status: true,
   })
   const [images, setImages] = useState<TourImage[]>([])
@@ -106,6 +107,7 @@ export default function EditTourPage() {
         bestSeason_en: tour.bestSeason_en || '',
         bestSeason_ru: tour.bestSeason_ru || '',
         duration: tour.duration || '',
+        price: typeof tour.price === 'number' ? tour.price : null,
         status: tour.status ?? true,
       })
 
@@ -114,8 +116,8 @@ export default function EditTourPage() {
       }
 
       setError('')
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to load tour')
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Failed to load tour'))
     } finally {
       setFetching(false)
     }
@@ -128,6 +130,15 @@ export default function EditTourPage() {
     setFormData(prev => ({
       ...prev,
       [name]: target.type === 'number' ? (value === '' ? '' : parseFloat(value)) : value
+    }))
+  }
+
+  const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value
+    const parsed = value === '' ? null : Number(value)
+    setFormData(prev => ({
+      ...prev,
+      price: parsed !== null && Number.isFinite(parsed) && parsed >= 0 ? parsed : null,
     }))
   }
 
@@ -177,8 +188,8 @@ export default function EditTourPage() {
 
         uploaded.push(attachResponse.data)
         setUploadProgress(Math.round(((i + 1) / selectedFiles.length) * 100))
-      } catch (err: any) {
-        setUploadError(`Failed to upload "${file.name}": ${err.response?.data?.message || 'Unknown error'}`)
+      } catch (err) {
+        setUploadError(`Failed to upload "${file.name}": ${getApiErrorMessage(err, 'Unknown error')}`)
       }
     }
 
@@ -201,8 +212,8 @@ export default function EditTourPage() {
       setImages(prev => prev.filter(img => img.id !== imageId))
       setConfirmDeleteImageId(null)
       setImageDeleteError('')
-    } catch (err: any) {
-      setImageDeleteError(err.response?.data?.message || 'Failed to delete image')
+    } catch (err) {
+      setImageDeleteError(getApiErrorMessage(err, 'Failed to delete image'))
     } finally {
       setDeletingImageId(null)
     }
@@ -216,8 +227,8 @@ export default function EditTourPage() {
     try {
       await api.put(`/admin/tours/${tourId}`, formData)
       router.push(`/${locale}/admin/tours`)
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to update tour')
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Failed to update tour'))
       setLoading(false)
     }
   }
@@ -250,8 +261,28 @@ export default function EditTourPage() {
             <h2 className="text-xl font-semibold text-gray-900 mb-4">General Information</h2>
             <div>
               <label htmlFor="duration" className="block text-sm font-medium text-gray-700 mb-2">Duration *</label>
-              <input type="text" id="duration" name="duration" value={formData.duration} onChange={handleChange} required placeholder="e.g., 7 days"
+              <input type="text" id="duration" name="duration" value={formData.duration} onChange={handleChange} required placeholder="Number of days, e.g. 1 or 5"
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none" />
+            </div>
+            <div>
+              <label htmlFor="price" className="block text-sm font-medium text-gray-700 mb-2">
+                Price from (USD per person)
+              </label>
+              <input
+                type="number"
+                id="price"
+                name="price"
+                min={0}
+                step="1"
+                inputMode="decimal"
+                value={formData.price ?? ''}
+                onChange={handlePriceChange}
+                placeholder="Leave empty to show “Price on request”"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Shown on the site as “From $X / person”. Empty = “Price on request”.
+              </p>
             </div>
             <div className="flex items-center">
               <input type="checkbox" id="status" name="status" checked={formData.status} onChange={handleCheckbox}

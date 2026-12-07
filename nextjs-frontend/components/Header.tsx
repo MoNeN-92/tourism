@@ -3,7 +3,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { clearAdminAccessToken } from '@/lib/auth-token'
 
@@ -23,32 +23,17 @@ export default function Header({
   locale: string
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isLangDropdownOpen, setIsLangDropdownOpen] = useState(false)
   const [authMode, setAuthMode] = useState<AuthMode>('guest')
   const [authUser, setAuthUser] = useState<AuthUser | null>(null)
-  const langDropdownRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
   const router = useRouter()
   const t = useTranslations('nav')
 
   const locales = [
-    { code: 'ka', name: 'KA', flag: '🇬🇪' },
-    { code: 'en', name: 'EN', flag: '🇬🇧' },
-    { code: 'ru', name: 'RU', flag: '🇷🇺' }
+    { code: 'ka', name: 'KA' },
+    { code: 'en', name: 'EN' },
+    { code: 'ru', name: 'RU' },
   ]
-
-  const currentLocale = locales.find(loc => loc.code === locale) || locales[0]
-  const otherLocales = locales.filter(loc => loc.code !== locale)
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (langDropdownRef.current && !langDropdownRef.current.contains(event.target as Node)) {
-        setIsLangDropdownOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -93,11 +78,11 @@ export default function Header({
     }
   }, [])
 
-  const switchLocale = (newLocale: string) => {
-    const segments = pathname.split('/')
+  // Same page in another language: /en/tours/x -> /ru/tours/x
+  const localizedHref = (newLocale: string) => {
+    const segments = (pathname || `/${locale}`).split('/')
     segments[1] = newLocale
-    router.push(segments.join('/'))
-    setIsLangDropdownOpen(false)
+    return segments.join('/') || `/${newLocale}`
   }
 
   const fullName = [authUser?.firstName, authUser?.lastName].filter(Boolean).join(' ').trim()
@@ -230,43 +215,34 @@ export default function Header({
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center py-3">
 
-          {/* ლოგო - გრადიენტული ფერადი */}
-          <Link href={`/${locale}`} className="flex flex-col items-center group transition-all duration-300">
-            <div className="flex items-baseline tracking-tight justify-center">
-              <span
-                className="text-3xl font-serif font-bold"
-                style={{
-                  background: 'linear-gradient(135deg, #1e3a5f 0%, #2d6a9f 60%, #1a8a6e 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}
-              >
-                Geo
-              </span>
-              <span
-                className="text-3xl font-serif font-bold"
-                style={{
-                  background: 'linear-gradient(135deg, #B48C36 0%, #d4a843 50%, #c9973d 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}
-              >
-                Vibe
-              </span>
-            </div>
-            <div className="flex items-center gap-2 -mt-1 w-full justify-center">
-              <div className="h-[1px] w-4 bg-gradient-to-r from-transparent to-[#B48C36]"></div>
-              <span className="text-[10px] uppercase tracking-[0.2em] font-medium text-gray-400 whitespace-nowrap group-hover:text-[#B48C36] transition-colors duration-300">
-                Luxury Private Tours
-              </span>
-              <div className="h-[1px] w-4 bg-gradient-to-l from-transparent to-[#B48C36]"></div>
-            </div>
+          {/* Logo */}
+          <Link href={`/${locale}`} className="flex items-baseline tracking-tight group transition-all duration-300" aria-label="Vibe Georgia">
+            <span
+              className="text-3xl font-serif font-bold"
+              style={{
+                background: 'linear-gradient(135deg, #B48C36 0%, #d4a843 50%, #c9973d 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+              }}
+            >
+              Vibe
+            </span>
+            <span
+              className="ml-1.5 text-3xl font-serif font-bold"
+              style={{
+                background: 'linear-gradient(135deg, #1e3a5f 0%, #2d6a9f 60%, #1a8a6e 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+              }}
+            >
+              Georgia
+            </span>
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden md:flex items-center gap-4 lg:gap-8">
             <Link href={`/${locale}`} className="text-gray-700 hover:text-blue-600 transition-colors">{t('home')}</Link>
             <Link href={`/${locale}/tours`} className="text-gray-700 hover:text-blue-600 transition-colors">{t('tours')}</Link>
             <Link href={`/${locale}/about`} className="text-gray-700 hover:text-blue-600 transition-colors">{t('about')}</Link>
@@ -274,38 +250,45 @@ export default function Header({
             <Link href={`/${locale}/contact`} className="text-gray-700 hover:text-blue-600 transition-colors">{t('contact')}</Link>
             <Link href={`/${locale}/faq`} className="text-gray-700 hover:text-blue-600 transition-colors font-medium text-sm sm:text-base">{t('faq')}</Link>
 
-            {/* ენის dropdown */}
-            <div className="relative ml-4 border-l pl-4" ref={langDropdownRef}>
-              <button
-                onClick={() => setIsLangDropdownOpen(!isLangDropdownOpen)}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors"
-              >
-                <span className="text-xl">{currentLocale.flag}</span>
-                <span className="text-sm font-medium text-gray-700">{currentLocale.name}</span>
-                <svg className={`w-4 h-4 text-gray-500 transition-transform ${isLangDropdownOpen ? 'rotate-180' : ''}`}
-                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              {isLangDropdownOpen && (
-                <div className="absolute top-full right-0 mt-2 bg-white border rounded-lg shadow-lg py-1 min-w-[120px]">
-                  {otherLocales.map((loc) => (
-                    <button key={loc.code} onClick={() => switchLocale(loc.code)}
-                      className="w-full flex items-center gap-2 px-4 py-2 hover:bg-gray-100 transition-colors text-left">
-                      <span className="text-xl">{loc.flag}</span>
-                      <span className="text-sm font-medium text-gray-700">{loc.name}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
+            {/* Language switcher: all languages visible, links keep the current page */}
+            <div className="ml-4 border-l pl-4 flex items-center gap-1" aria-label={t('language')} role="group">
+              {locales.map((loc) => (
+                <a
+                  key={loc.code}
+                  href={localizedHref(loc.code)}
+                  hrefLang={loc.code}
+                  lang={loc.code}
+                  aria-current={loc.code === locale ? 'true' : undefined}
+                  className={`px-2 py-1 rounded-md text-sm font-semibold transition-colors ${
+                    loc.code === locale ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                >
+                  {loc.name}
+                </a>
+              ))}
             </div>
 
             {renderDesktopAuth()}
           </nav>
 
-          {/* Mobile menu button */}
+          {/* Mobile: compact language switcher + menu button */}
+          <div className="md:hidden flex items-center gap-1">
+            {locales.map((loc) => (
+              <a
+                key={loc.code}
+                href={localizedHref(loc.code)}
+                hrefLang={loc.code}
+                lang={loc.code}
+                aria-current={loc.code === locale ? 'true' : undefined}
+                className={`px-1.5 py-1 rounded text-xs font-semibold ${
+                  loc.code === locale ? 'bg-blue-600 text-white' : 'text-gray-600'
+                }`}
+              >
+                {loc.name}
+              </a>
+            ))}
           <button onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden text-gray-700 p-2" aria-label="Toggle menu">
+            className="text-gray-700 p-2" aria-label="Toggle menu">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               {isMenuOpen ? (
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -314,6 +297,7 @@ export default function Header({
               )}
             </svg>
           </button>
+          </div>
         </div>
 
         {/* Mobile Nav */}
@@ -327,16 +311,23 @@ export default function Header({
 
             <div className="flex flex-col gap-2 pt-4 border-t">
               <div className="text-sm font-medium text-gray-500 mb-1">{t('language')}</div>
-              {locales.map((loc) => (
-                <button key={loc.code}
-                  onClick={() => { switchLocale(loc.code); setIsMenuOpen(false) }}
-                  className={`flex items-center gap-2 px-3 py-2 rounded text-sm transition-colors ${
-                    locale === loc.code ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100'
-                  }`}>
-                  <span className="text-xl">{loc.flag}</span>
-                  <span>{loc.name}</span>
-                </button>
-              ))}
+              <div className="flex gap-2">
+                {locales.map((loc) => (
+                  <a
+                    key={loc.code}
+                    href={localizedHref(loc.code)}
+                    hrefLang={loc.code}
+                    lang={loc.code}
+                    aria-current={loc.code === locale ? 'true' : undefined}
+                    onClick={() => setIsMenuOpen(false)}
+                    className={`flex-1 px-3 py-2 rounded text-center text-sm font-semibold transition-colors ${
+                      locale === loc.code ? 'bg-blue-600 text-white' : 'border border-gray-200 text-gray-700 hover:bg-gray-100'
+                    }`}
+                  >
+                    {loc.name}
+                  </a>
+                ))}
+              </div>
             </div>
 
             {renderMobileAuth()}

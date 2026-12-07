@@ -4,7 +4,15 @@ import { getTranslations } from 'next-intl/server'
 import JsonLd from '@/components/JsonLd'
 import PartnerMentionsSection from '@/components/PartnerMentionsSection'
 import TestimonialsSection from '@/components/TestimonialsSection'
-import { absoluteUrl, buildCanonicalUrl, localizedAlternates, openGraphLocale, SITE_NAME } from '@/lib/seo'
+import {
+  buildCanonicalUrl,
+  localizedAlternates,
+  openGraphLocale,
+  SITE_NAME,
+  buildTitle,
+  buildMetaDescription,
+  DEFAULT_OG_IMAGE,
+} from '@/lib/seo'
 import { getAuthorityHubCopy } from '@/lib/authority'
 import { getPartnerHotels } from '@/lib/partner-hotels'
 import {
@@ -19,7 +27,6 @@ import {
   buildFaqSchema,
   buildItemListSchema,
   buildServiceSchema,
-  buildTravelAgencySchema,
 } from '@/lib/structured-data'
 
 export async function generateMetadata({
@@ -29,11 +36,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   const copy = getAuthorityHubCopy(locale)
-  const title = `${copy.title} | ${SITE_NAME}`
+  const title = buildTitle(copy.title)
+  const description = buildMetaDescription(copy.subtitle)
 
   return {
     title,
-    description: copy.subtitle,
+    description,
     alternates: localizedAlternates(locale, '/travel-experts'),
     openGraph: {
       title,
@@ -44,7 +52,7 @@ export async function generateMetadata({
       type: 'website',
       images: [
         {
-          url: absoluteUrl('/images/og-image.jpg'),
+          url: DEFAULT_OG_IMAGE,
           width: 1200,
           height: 630,
           alt: title,
@@ -55,7 +63,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description: copy.subtitle,
-      images: [absoluteUrl('/images/og-image.jpg')],
+      images: [DEFAULT_OG_IMAGE],
     },
   }
 }
@@ -77,7 +85,6 @@ export default async function TravelExpertsPage({
     <>
       <JsonLd
         data={[
-          buildTravelAgencySchema({ description: copy.subtitle }),
           buildCollectionPageSchema({
             locale,
             path: '/travel-experts',
@@ -118,7 +125,7 @@ export default async function TravelExpertsPage({
           ]),
         ]}
       />
-      <main className="min-h-screen bg-[#f6f3ee]">
+      <div className="min-h-screen bg-[#f6f3ee]">
         <section className="border-b border-[#e5dfd4] bg-[#101820] py-20 text-white">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl">
@@ -286,7 +293,7 @@ export default async function TravelExpertsPage({
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </>
   )
 }

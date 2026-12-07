@@ -12,9 +12,12 @@ import {
 
 type JsonLd = Record<string, unknown>
 
+const TRAVEL_AGENCY_ID = `${SITE_URL}/#travelagency`
+
 function travelAgencyReference(): JsonLd {
   return {
     '@type': 'TravelAgency',
+    '@id': TRAVEL_AGENCY_ID,
     name: SITE_NAME,
     url: SITE_URL,
   }
@@ -24,7 +27,7 @@ export function buildTravelAgencySchema(params?: { description?: string }): Json
   return {
     '@context': 'https://schema.org',
     '@type': 'TravelAgency',
-    '@id': `${SITE_URL}/#travelagency`,
+    '@id': TRAVEL_AGENCY_ID,
     name: SITE_NAME,
     url: SITE_URL,
     ...(params?.description ? { description: params.description } : {}),
@@ -50,6 +53,7 @@ export function buildTravelAgencySchema(params?: { description?: string }): Json
       '@type': 'Country',
       name: 'Georgia',
     },
+    availableLanguage: ['ka', 'en', 'ru'],
     knowsLanguage: ['ka', 'en', 'ru'],
   }
 }
@@ -63,7 +67,7 @@ export function buildWebSiteSchema(): JsonLd {
     name: SITE_NAME,
     description: 'Travel planning, tours, partner hotels, and destination guides for Georgia.',
     publisher: {
-      '@id': `${SITE_URL}/#travelagency`,
+      '@id': TRAVEL_AGENCY_ID,
     },
     inLanguage: ['ka', 'en', 'ru'],
   }
@@ -75,19 +79,54 @@ export function buildTouristTripSchema(params: {
   name: string
   description: string
   duration?: string | null
-  itinerary?: string | null
-  image?: string | null
+  /** Ordered itinerary stops; rendered as an ItemList. */
+  itinerary?: string[] | null
+  images?: string[] | null
+  touristType?: string | string[]
+  price?: number | null
+  priceCurrency?: string
 }): JsonLd {
+  const url = buildCanonicalUrl(params.locale, `/tours/${params.slug}`)
+  const durationDays = params.duration && /^\d+$/.test(params.duration.trim())
+    ? Number(params.duration.trim())
+    : null
+  const itinerary = (params.itinerary || []).filter(Boolean)
+  const images = (params.images || []).filter(Boolean)
+
   return {
     '@context': 'https://schema.org',
     '@type': 'TouristTrip',
     name: params.name,
     description: params.description,
-    url: buildCanonicalUrl(params.locale, `/tours/${params.slug}`),
-    touristType: 'Leisure Traveler',
-    ...(params.duration ? { duration: params.duration } : {}),
-    ...(params.itinerary ? { itinerary: params.itinerary } : {}),
-    ...(params.image ? { image: params.image } : {}),
+    url,
+    touristType: params.touristType || ['Private tour', 'Sightseeing', 'Cultural tourism'],
+    ...(durationDays ? { duration: `P${durationDays}D` } : {}),
+    ...(itinerary.length > 0
+      ? {
+          itinerary: {
+            '@type': 'ItemList',
+            numberOfItems: itinerary.length,
+            itemListElement: itinerary.map((stop, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              name: stop,
+            })),
+          },
+        }
+      : {}),
+    ...(images.length > 0 ? { image: images } : {}),
+    ...(typeof params.price === 'number' && params.price > 0
+      ? {
+          offers: {
+            '@type': 'Offer',
+            price: params.price,
+            priceCurrency: params.priceCurrency || 'USD',
+            availability: 'https://schema.org/InStock',
+            url,
+            seller: { '@id': TRAVEL_AGENCY_ID },
+          },
+        }
+      : {}),
     provider: travelAgencyReference(),
   }
 }
@@ -122,18 +161,21 @@ export function buildBlogPostingSchema(params: {
   description: string
   image: string
   author: string
+  authorUrl?: string
   datePublished: string
   dateModified: string
 }): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
-    headline: params.headline,
+    headline: params.headline.slice(0, 110),
+    inLanguage: params.locale,
     description: params.description,
     image: [params.image],
     author: {
       '@type': 'Person',
       name: params.author,
+      ...(params.authorUrl ? { url: params.authorUrl } : {}),
     },
     datePublished: params.datePublished,
     dateModified: params.dateModified,

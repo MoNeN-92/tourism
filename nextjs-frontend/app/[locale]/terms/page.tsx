@@ -1,7 +1,11 @@
 import type { Metadata } from 'next'
 import { useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
-import { localizedAlternates, SITE_NAME } from '@/lib/seo'
+import {
+  localizedAlternates,
+  buildTitle,
+  buildMetaDescription,
+} from '@/lib/seo'
 
 export async function generateMetadata({
   params,
@@ -12,8 +16,8 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'Terms' })
 
   return {
-    title: `${t('title')} | ${SITE_NAME}`,
-    description: t('section1_text'),
+    title: buildTitle(t('title')),
+    description: buildMetaDescription(t('section1_text')),
     alternates: localizedAlternates(locale, '/terms'),
     robots: {
       index: false,

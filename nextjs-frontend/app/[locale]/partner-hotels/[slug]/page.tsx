@@ -3,7 +3,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
-import { buildCanonicalUrl, localizedAlternates, openGraphLocale, SITE_NAME } from '@/lib/seo'
+import {
+  buildCanonicalUrl,
+  localizedAlternates,
+  openGraphLocale,
+  SITE_NAME,
+  buildTitle,
+  buildMetaDescription,
+} from '@/lib/seo'
 import { buildCloudinaryUrl } from '@/lib/cloudinary'
 import JsonLd from '@/components/JsonLd'
 import { buildBreadcrumbSchema, buildHotelSchema } from '@/lib/structured-data'
@@ -19,7 +26,7 @@ export async function generateMetadata({
 
   if (!hotel) {
     return {
-      title: 'Partner Hotel Not Found | Vibe Georgia',
+      title: buildTitle('Partner Hotel Not Found'),
       alternates: localizedAlternates(locale, `/partner-hotels/${slug}`),
       robots: {
         index: false,
@@ -28,8 +35,11 @@ export async function generateMetadata({
     }
   }
 
-  const title = `${hotel.name} | Vibe Georgia`
-  const description = getLocalizedHotelField(hotel, 'shortDescription', locale).slice(0, 160)
+  const title = buildTitle(hotel.name)
+  const description = buildMetaDescription(
+    getLocalizedHotelField(hotel, 'shortDescription', locale),
+    getLocalizedHotelField(hotel, 'description', locale),
+  )
   const image = buildCloudinaryUrl(hotel.coverImageUrl)
 
   return {

@@ -1,7 +1,17 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import ContactPageClient from './ContactPageClient'
-import { absoluteUrl, buildCanonicalUrl, localizedAlternates, openGraphLocale, SITE_NAME } from '@/lib/seo'
+import JsonLd from '@/components/JsonLd'
+import { buildBreadcrumbSchema } from '@/lib/structured-data'
+import {
+  buildCanonicalUrl,
+  localizedAlternates,
+  openGraphLocale,
+  SITE_NAME,
+  buildTitle,
+  buildMetaDescription,
+  DEFAULT_OG_IMAGE,
+} from '@/lib/seo'
 
 export async function generateMetadata({
   params,
@@ -10,8 +20,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'contact' })
-  const title = `${t('title')} | ${SITE_NAME}`
-  const description = t('subtitle')
+  const title = buildTitle(t('title'))
+  const description = buildMetaDescription(t('subtitle'))
 
   return {
     title,
@@ -26,7 +36,7 @@ export async function generateMetadata({
       type: 'website',
       images: [
         {
-          url: absoluteUrl('/images/og-image.jpg'),
+          url: DEFAULT_OG_IMAGE,
           width: 1200,
           height: 630,
           alt: title,
@@ -37,11 +47,24 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: [absoluteUrl('/images/og-image.jpg')],
+      images: [DEFAULT_OG_IMAGE],
     },
   }
 }
 
-export default function ContactPage() {
-  return <ContactPageClient />
+export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
+  const nav = await getTranslations({ locale, namespace: 'nav' })
+
+  return (
+    <>
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: nav('home'), url: buildCanonicalUrl(locale) },
+          { name: nav('contact'), url: buildCanonicalUrl(locale, '/contact') },
+        ])}
+      />
+      <ContactPageClient />
+    </>
+  )
 }

@@ -3,7 +3,17 @@ import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import TourDetailClient, { type TourDetail } from './TourDetailClient'
 import { mockBlogPosts, type BlogPost as MockBlogPost } from '@/lib/mockBlogData'
-import { absoluteUrl, buildCanonicalUrl, localizedAlternates, openGraphLocale, localePath } from '@/lib/seo'
+import {
+  absoluteUrl,
+  buildCanonicalUrl,
+  buildMetaDescription,
+  buildTitle,
+  localizedAlternates,
+  openGraphLocale,
+  localePath,
+  SITE_NAME,
+} from '@/lib/seo'
+import { cleanContentText, PRICE_CURRENCY, splitListItems } from '@/lib/format'
 import { buildCloudinaryUrl } from '@/lib/cloudinary'
 import JsonLd from '@/components/JsonLd'
 import { buildBreadcrumbSchema, buildTouristTripSchema } from '@/lib/structured-data'
@@ -13,6 +23,7 @@ type RelatedTour = {
   title: string
   description: string
   duration: string
+  price: number | null
   imageUrl: string | null
 }
 
@@ -152,8 +163,9 @@ function buildRelatedTours(currentTour: TourDetail, tours: TourDetail[], locale:
     .map(({ tour }) => ({
       slug: tour.slug,
       title: getLocalizedField(tour, 'title', locale),
-      description: getLocalizedField(tour, 'description', locale).slice(0, 120),
+      description: buildMetaDescription(cleanContentText(getLocalizedField(tour, 'description', locale), locale)).slice(0, 140),
       duration: tour.duration,
+      price: tour.price ?? null,
       imageUrl: tour.images[0]?.url || null,
     }))
 }
@@ -209,7 +221,7 @@ export async function generateMetadata({
 
   if (!tour) {
     return {
-      title: 'Tour Not Found | Vibe Georgia',
+      title: buildTitle('Tour Not Found'),
       alternates: localizedAlternates(locale, `/tours/${slug}`),
       robots: {
         index: false,
@@ -218,8 +230,9 @@ export async function generateMetadata({
     }
   }
 
-  const title = `${getLocalizedField(tour, 'title', locale)} | Vibe Georgia`
-  const description = getLocalizedField(tour, 'description', locale).slice(0, 160)
+  const tourTitle = getLocalizedField(tour, 'title', locale)
+  const title = buildTitle(tourTitle)
+  const description = buildMetaDescription(cleanContentText(getLocalizedField(tour, 'description', locale), locale))
   const ogImage = buildCloudinaryUrl(tour.images[0]?.url || '')
 
   return {
@@ -231,7 +244,7 @@ export async function generateMetadata({
       title,
       description,
       url: absoluteUrl(localePath(locale, `/tours/${slug}`)),
-      siteName: 'Vibe Georgia',
+      siteName: SITE_NAME,
       locale: openGraphLocale(locale),
       type: 'article',
       images: ogImage
@@ -240,7 +253,7 @@ export async function generateMetadata({
               url: ogImage,
               width: 1200,
               height: 630,
-              alt: getLocalizedField(tour, 'title', locale),
+              alt: tourTitle,
             },
           ]
         : undefined,
@@ -269,6 +282,12 @@ export default async function TourPage({
 
   const relatedTours = buildRelatedTours(tour, tours, locale)
   const relatedPosts = buildRelatedPosts(tour, posts, locale)
+  const tourName = getLocalizedField(tour, 'title', locale)
+  const itineraryStops = splitListItems(cleanContentText(getLocalizedField(tour, 'itinerary', locale), locale))
+  // Highlights are written as "Place: description"; their place names make a good ordered itinerary.
+  const highlightStops = splitListItems(getLocalizedField(tour, 'highlights', locale))
+    .map((item) => item.split(':')[0].trim())
+    .filter((item) => item.length > 0 && item.length <= 80)
 
   return (
     <>
@@ -277,19 +296,18 @@ export default async function TourPage({
           buildTouristTripSchema({
             locale,
             slug: tour.slug,
-            name: getLocalizedField(tour, 'title', locale),
-            description: getLocalizedField(tour, 'description', locale),
+            name: tourName,
+            description: cleanContentText(getLocalizedField(tour, 'description', locale), locale),
             duration: tour.duration,
-            itinerary:
-              getLocalizedField(tour, 'itinerary', locale) ||
-              getLocalizedField(tour, 'location', locale) ||
-              null,
-            image: tour.images[0]?.url ? buildCloudinaryUrl(tour.images[0].url) : null,
+            itinerary: itineraryStops.length > 1 ? itineraryStops : highlightStops,
+            images: tour.images.map((image) => buildCloudinaryUrl(image.url)),
+            price: tour.price ?? null,
+            priceCurrency: PRICE_CURRENCY,
           }),
           buildBreadcrumbSchema([
             { name: nav('home'), url: buildCanonicalUrl(locale) },
             { name: toursT('title'), url: buildCanonicalUrl(locale, '/tours') },
-            { name: getLocalizedField(tour, 'title', locale), url: buildCanonicalUrl(locale, `/tours/${tour.slug}`) },
+            { name: tourName, url: buildCanonicalUrl(locale, `/tours/${tour.slug}`) },
           ]),
         ]}
       />

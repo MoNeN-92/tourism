@@ -7,7 +7,15 @@ import JsonLd from '@/components/JsonLd'
 import { buildCloudinaryUrl } from '@/lib/cloudinary'
 import { getAuthorProfile, type AuthorSourcePost } from '@/lib/authors'
 import { mockBlogPosts } from '@/lib/mockBlogData'
-import { absoluteUrl, buildCanonicalUrl, localizedAlternates, openGraphLocale, SITE_NAME } from '@/lib/seo'
+import {
+  buildCanonicalUrl,
+  localizedAlternates,
+  openGraphLocale,
+  SITE_NAME,
+  buildTitle,
+  buildMetaDescription,
+  DEFAULT_OG_IMAGE,
+} from '@/lib/seo'
 import {
   buildBreadcrumbSchema,
   buildCollectionPageSchema,
@@ -146,16 +154,17 @@ export async function generateMetadata({
 
   if (!profile) {
     return {
-      title: `Author Not Found | ${SITE_NAME}`,
+      title: buildTitle('Author Not Found'),
       robots: { index: false, follow: true },
     }
   }
 
-  const title = `${profile.name} | ${SITE_NAME}`
+  const title = buildTitle(profile.name)
+  const description = buildMetaDescription(profile.description)
 
   return {
     title,
-    description: profile.description,
+    description,
     alternates: localizedAlternates(locale, `/authors/${slug}`),
     openGraph: {
       title,
@@ -166,7 +175,7 @@ export async function generateMetadata({
       type: 'profile',
       images: [
         {
-          url: absoluteUrl('/images/og-image.jpg'),
+          url: DEFAULT_OG_IMAGE,
           width: 1200,
           height: 630,
           alt: title,
@@ -177,7 +186,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description: profile.description,
-      images: [absoluteUrl('/images/og-image.jpg')],
+      images: [DEFAULT_OG_IMAGE],
     },
   }
 }
@@ -223,7 +232,7 @@ export default async function AuthorPage({
           ]),
         ]}
       />
-      <main className="min-h-screen bg-[#f6f3ee]">
+      <div className="min-h-screen bg-[#f6f3ee]">
         <section className="border-b border-[#e5dfd4] bg-[#101820] py-20 text-white">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl">
@@ -305,7 +314,7 @@ export default async function AuthorPage({
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </>
   )
 }

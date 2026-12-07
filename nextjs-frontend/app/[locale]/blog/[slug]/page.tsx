@@ -5,7 +5,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { mockBlogPosts, blogContentData, type BlogPost } from '@/lib/mockBlogData'
 import { buildAuthorSlug } from '@/lib/authors'
-import { buildCanonicalUrl, localizedAlternates, openGraphLocale, SITE_NAME } from '@/lib/seo'
+import {
+  buildCanonicalUrl,
+  localizedAlternates,
+  openGraphLocale,
+  SITE_NAME,
+  buildTitle,
+  buildMetaDescription,
+} from '@/lib/seo'
 import { buildCloudinaryUrl } from '@/lib/cloudinary'
 import ShareButtons from '@/components/ShareButtons'
 import JsonLd from '@/components/JsonLd'
@@ -78,7 +85,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
   if (!result) {
     return {
-      title: 'Post Not Found | Vibe Georgia',
+      title: buildTitle('Post Not Found'),
       alternates: localizedAlternates(locale, `/blog/${slug}`),
       robots: { index: false, follow: true },
     }
@@ -86,8 +93,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
   const { post } = result
   const title = getLocalizedField(post, 'title', locale)
-  const pageTitle = `${title} | Vibe Georgia`
-  const excerpt = getLocalizedField(post, 'excerpt', locale)
+  const pageTitle = buildTitle(title)
+  const excerpt = buildMetaDescription(getLocalizedField(post, 'excerpt', locale))
   const imageUrl = buildCloudinaryUrl(post.coverImage)
 
   return {
